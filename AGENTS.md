@@ -11,7 +11,7 @@ This document is for AI coding assistants and engineers who maintain Edi.MIDIPla
 - **Frameworks and dependencies**:
   - ASP.NET Core minimal hosting for the default local web visualizer.
   - SignalR server hub at `/midihub`.
-  - NAudio `2.2.1` for MIDI file parsing and MIDI output.
+  - NAudio `3.0.1` for MIDI file parsing, with `NAudio.WinMM` `3.0.1` explicitly referenced for Windows MIDI output. The projects use `AssetTargetFallback` to consume the package's `net9.0-windows7.0` assets while retaining the generic TFM required by .NET global-tool packaging.
   - Browser UI loads pinned Microsoft SignalR JavaScript from a CDN script tag in `src/Edi.MIDIPlayer/wwwroot/index.html`.
 - **Build tool**: .NET SDK / MSBuild.
 - **Package management**: NuGet via `Edi.MIDIPlayer.csproj`; no lock file is currently present.
