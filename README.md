@@ -1,6 +1,6 @@
 # Edi.MIDIPlayer
 
-Edi.MIDIPlayer is a Windows-only .NET global tool for playing Standard MIDI files through the local MIDI output device while visualizing playback events. By default it starts a local SignalR web visualizer; it can also run with the terminal visualizer used by the earlier CLI experience.
+Edi.MIDIPlayer is a Windows-only .NET application for playing Standard MIDI files through the local MIDI output device while visualizing playback events. By default it starts a local SignalR web visualizer; it can also run with the terminal visualizer used by the earlier CLI experience.
 
 The project is useful for quickly previewing MIDI files, inspecting note/control/program events during playback, and demonstrating MIDI timing and visualization behavior from either local files or remote `.mid` / `.midi` URLs smaller than 10 MB.
 
@@ -39,53 +39,47 @@ Key concepts:
 
 ## Run, Build, and Test
 
-Install from NuGet as a global tool:
-
-```powershell
-dotnet tool install -g Edi.MIDIPlayer
-```
-
 Play a local MIDI file with the default web visualizer:
 
 ```powershell
-midi-player "path\to\your\file.mid"
+dotnet run --project .\src\Edi.MIDIPlayer -- "path\to\your\file.mid"
 ```
 
 Use a custom web visualizer URL:
 
 ```powershell
-midi-player --urls "http://localhost:5050" "path\to\your\file.mid"
+dotnet run --project .\src\Edi.MIDIPlayer -- --urls "http://localhost:5050" "path\to\your\file.mid"
 ```
 
 Play a remote MIDI file:
 
 ```powershell
-midi-player "https://example.com/path/to/file.mid"
+dotnet run --project .\src\Edi.MIDIPlayer -- "https://example.com/path/to/file.mid"
 ```
 
 Use the terminal visualizer:
 
 ```powershell
-midi-player --display console "path\to\your\file.mid"
+dotnet run --project .\src\Edi.MIDIPlayer -- --display console "path\to\your\file.mid"
 ```
 
 Pause before exiting console mode:
 
 ```powershell
-midi-player --display console --pause-on-exit "path\to\your\file.mid"
+dotnet run --project .\src\Edi.MIDIPlayer -- --display console --pause-on-exit "path\to\your\file.mid"
 ```
 
 Equivalent display shortcuts:
 
 ```powershell
-midi-player --web "path\to\your\file.mid"
-midi-player --console "path\to\your\file.mid"
+dotnet run --project .\src\Edi.MIDIPlayer -- --web "path\to\your\file.mid"
+dotnet run --project .\src\Edi.MIDIPlayer -- --console "path\to\your\file.mid"
 ```
 
 Run without a MIDI argument to enter interactive input mode:
 
 ```powershell
-midi-player
+dotnet run --project .\src\Edi.MIDIPlayer
 ```
 
 Build and validate from the solution directory:
@@ -93,9 +87,7 @@ Build and validate from the solution directory:
 ```powershell
 cd src
 dotnet build --configuration Release
-dotnet test --configuration Release
+dotnet test --solution Edi.MIDIPlayer.slnx --configuration Release --no-build
 ```
 
-Testing note: the solution includes `Edi.MIDIPlayer.Tests`, an xUnit v3 test project with Moq for focused characterization tests. `dotnet test` is the CI validation command and should continue to pass.
-
-Packaging note: the project is packable as a .NET global tool. CI uses the explicit `dotnet pack --configuration Release -o nupkg` step; regular builds do not generate a package automatically.
+Testing note: the solution includes `Edi.MIDIPlayer.Tests`, an xUnit v3 test project with Moq for focused characterization tests. .NET 10 selects Microsoft Testing Platform through the repository's `global.json`, and CI runs the tests with the native MTP `dotnet test --solution` command.

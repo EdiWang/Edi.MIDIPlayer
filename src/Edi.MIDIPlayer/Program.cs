@@ -250,9 +250,9 @@ internal class Program
     {
         Console.WriteLine("""
             Usage:
-              midi-player [--display web|console] [--pause-on-exit] [--urls http://localhost:5000] <midi-file-or-url>
-              midi-player --web <midi-file-or-url>
-              midi-player --console [--pause-on-exit] <midi-file-or-url>
+              Edi.MIDIPlayer [--display web|console] [--pause-on-exit] [--urls http://localhost:5000] <midi-file-or-url>
+              Edi.MIDIPlayer --web <midi-file-or-url>
+              Edi.MIDIPlayer --console [--pause-on-exit] <midi-file-or-url>
 
             Display modes:
               web      Start the SignalR web visualizer. This is the default.

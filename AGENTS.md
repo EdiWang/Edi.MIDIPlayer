@@ -5,24 +5,22 @@ This document is for AI coding assistants and engineers who maintain Edi.MIDIPla
 ## Project Technical Stack
 
 - **Primary language**: C# with nullable reference types enabled.
-- **Target framework**: .NET `net10.0`.
-- **Project type**: SDK-style executable using `Microsoft.NET.Sdk.Web`; intended to be packaged as a .NET global tool with command name `midi-player`.
+- **Target framework**: .NET `net10.0-windows`.
+- **Project type**: SDK-style Windows executable using `Microsoft.NET.Sdk.Web`.
 - **Runtime platform**: Windows only. `Program.Main` exits on non-Windows platforms because playback uses Windows MIDI output through NAudio.
 - **Frameworks and dependencies**:
   - ASP.NET Core minimal hosting for the default local web visualizer.
   - SignalR server hub at `/midihub`.
-  - NAudio `3.0.1` for MIDI file parsing, with `NAudio.WinMM` `3.0.1` explicitly referenced for Windows MIDI output. The projects use `AssetTargetFallback` to consume the package's `net9.0-windows7.0` assets while retaining the generic TFM required by .NET global-tool packaging.
+  - NAudio `3.0.1` for MIDI file parsing, with `NAudio.WinMM` `3.0.1` explicitly referenced for Windows MIDI output.
   - Browser UI loads pinned Microsoft SignalR JavaScript from a CDN script tag in `src/Edi.MIDIPlayer/wwwroot/index.html`.
 - **Build tool**: .NET SDK / MSBuild.
 - **Package management**: NuGet via `Edi.MIDIPlayer.csproj`; no lock file is currently present.
 - **Database/cache/message queue**: none found.
-- **Testing framework**: xUnit v3 with Moq. The dedicated test project is `src/Edi.MIDIPlayer.Tests`; CI runs `dotnet test`.
+- **Testing framework**: xUnit v3 with Moq on Microsoft Testing Platform v2. The dedicated test project is `src/Edi.MIDIPlayer.Tests`; .NET 10 selects MTP through `global.json`.
 - **Formatting/lint/type checking**: To be confirmed. No `.editorconfig`, explicit analyzer configuration, or formatter configuration was found.
 - **Deployment and packaging**:
-  - GitHub Actions workflow `.github/workflows/dotnet.yml` builds, tests, packs, and pushes the NuGet package on pushes to `master`.
-  - The NuGet package includes the root `README.md` and `img/edi-logo-blue.png`.
-  - `Edi.MIDIPlayer.csproj` explicitly sets `IsPackable=true` and `PackAsTool=true`.
-  - Packages are produced by explicit `dotnet pack` commands; regular builds do not generate packages automatically.
+  - GitHub Actions workflow `.github/workflows/dotnet.yml` builds and tests on pushes to `master`.
+  - The application is not packable as a .NET Tool or NuGet package.
   - `src/Edi.MIDIPlayer/Properties/PublishProfiles/FolderProfile.pubxml` exists for folder publishing.
 
 ## Code Architecture
@@ -33,6 +31,7 @@ This document is for AI coding assistants and engineers who maintain Edi.MIDIPla
 .
 |-- README.md
 |-- AGENTS.md
+|-- global.json
 |-- docs/
 |   `-- task-template.md
 |-- img/
@@ -72,13 +71,13 @@ This document is for AI coding assistants and engineers who maintain Edi.MIDIPla
   - Parses command-line display options, host options, web URLs, and MIDI file arguments.
 
 - `src/Edi.MIDIPlayer/Edi.MIDIPlayer.csproj`
-  - Defines package metadata, target framework, tool packaging, and NuGet dependencies.
+  - Defines the Windows target framework, application metadata, and NuGet dependencies.
 
 - `src/Edi.MIDIPlayer.Tests/Edi.MIDIPlayer.Tests.csproj`
   - Defines focused xUnit v3 + Moq characterization tests.
 
 - `.github/workflows/dotnet.yml`
-  - Defines the Release build, test, pack, and NuGet push workflow.
+  - Defines the Release build and native MTP test workflow.
 
 ### Runtime Flow
 
@@ -153,7 +152,7 @@ Run these from `src/` unless otherwise noted:
 ```powershell
 dotnet restore
 dotnet build --configuration Release
-dotnet test --configuration Release
+dotnet test --solution Edi.MIDIPlayer.slnx --configuration Release --no-build
 ```
 
 Run locally from source:
@@ -165,16 +164,10 @@ dotnet run --project Edi.MIDIPlayer -- --display console --pause-on-exit "path\t
 dotnet run --project Edi.MIDIPlayer -- "https://example.com/file.mid"
 ```
 
-Packaging command:
+Publish a normal Windows application:
 
 ```powershell
-dotnet pack --configuration Release -o nupkg
-```
-
-Install the packaged tool locally after a package is produced:
-
-```powershell
-dotnet tool install -g Edi.MIDIPlayer --add-source .\nupkg
+dotnet publish Edi.MIDIPlayer --configuration Release
 ```
 
 ## Configuration Notes
@@ -182,16 +175,15 @@ dotnet tool install -g Edi.MIDIPlayer --add-source .\nupkg
 - No custom application configuration file was found.
 - No custom environment variables were found.
 - ASP.NET Core host configuration can still be influenced through standard host options and environment variables supported by ASP.NET Core.
-- NuGet package metadata lives in `src/Edi.MIDIPlayer/Edi.MIDIPlayer.csproj`.
+- `global.json` selects Microsoft Testing Platform for .NET 10 `dotnet test` commands.
 - The app hosts a SignalR server hub and browser client; it does not reference the .NET SignalR client package.
 - The browser SignalR JavaScript version is pinned in `src/Edi.MIDIPlayer/wwwroot/index.html`. Change it only with an explicit compatibility/security reason and verify the web visualizer plus `/midihub` connection afterward.
-- CI publishing requires the `NUGET_API_KEY` GitHub Actions secret.
 
 ## Testing and Validation Notes
 
-- The repository has a dedicated xUnit v3 + Moq test project at `src/Edi.MIDIPlayer.Tests`.
+- The repository has a dedicated xUnit v3 + Moq test project at `src/Edi.MIDIPlayer.Tests`, using the MTP v2 integration included by xUnit.net v3 4.0.0.
 - Existing tests cover `AppOptions` parsing, console pause option parsing, active note tracking, MIDI display formatting, SignalR send observation, remote download size/timeout behavior, and tempo conversion.
-- `dotnet test --configuration Release` should remain green because the CI workflow depends on it.
+- `dotnet test --solution Edi.MIDIPlayer.slnx --configuration Release --no-build` should remain green because the CI workflow depends on it.
 - For playback changes, validate at least:
   - local `.mid` playback,
   - remote HTTP/HTTPS MIDI download,
