@@ -11,7 +11,7 @@ This document is for AI coding assistants and engineers who maintain Edi.MIDIPla
 - **Frameworks and dependencies**:
   - ASP.NET Core minimal hosting for the default local web visualizer.
   - SignalR server hub at `/midihub`.
-  - NAudio `3.0.1` for MIDI file parsing, with `NAudio.WinMM` `3.0.1` explicitly referenced for Windows MIDI output.
+  - NAudio `3.3.0` for MIDI file parsing, with `NAudio.WinMM` `3.3.0` explicitly referenced for Windows MIDI output.
   - Browser UI loads pinned Microsoft SignalR JavaScript from a CDN script tag in `src/Edi.MIDIPlayer/wwwroot/index.html`.
 - **Build tool**: .NET SDK / MSBuild.
 - **Package management**: NuGet via `Edi.MIDIPlayer.csproj`; no lock file is currently present.
@@ -181,7 +181,7 @@ dotnet publish Edi.MIDIPlayer --configuration Release
 
 ## Testing and Validation Notes
 
-- The repository has a dedicated xUnit v3 + Moq test project at `src/Edi.MIDIPlayer.Tests`, using the MTP v2 integration included by xUnit.net v3 4.0.0.
+- The repository has a dedicated xUnit v3 + Moq test project at `src/Edi.MIDIPlayer.Tests`, using the MTP v2 integration included by xUnit.net v3 4.0.4.
 - Existing tests cover `AppOptions` parsing, console pause option parsing, active note tracking, MIDI display formatting, SignalR send observation, remote download size/timeout behavior, and tempo conversion.
 - `dotnet test --solution Edi.MIDIPlayer.slnx --configuration Release --no-build` should remain green because the CI workflow depends on it.
 - For playback changes, validate at least:

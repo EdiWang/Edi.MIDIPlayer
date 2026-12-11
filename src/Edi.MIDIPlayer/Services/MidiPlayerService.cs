@@ -137,13 +137,14 @@ public class MidiPlayerService(
                 {
                     activeNotes.NoteOn(noteEvent.Channel, noteEvent.NoteNumber);
                     noteProcessor.DisplayNoteOn(timestamp, noteEvent, activeNotes.ActiveCount);
-                    midiDevice.Send(MidiMessage.StartNote(noteEvent.NoteNumber, noteEvent.Velocity, noteEvent.Channel).RawData);
+                    midiDevice.Send(noteEvent.GetAsShortMessage());
                 }
                 else
                 {
                     activeNotes.NoteOff(noteEvent.Channel, noteEvent.NoteNumber);
                     noteProcessor.DisplayNoteOff(timestamp, noteEvent, activeNotes.ActiveCount);
-                    midiDevice.Send(MidiMessage.StopNote(noteEvent.NoteNumber, noteEvent.Velocity, noteEvent.Channel).RawData);
+                    var noteOff = new NoteEvent(noteEvent.AbsoluteTime, noteEvent.Channel, MidiCommandCode.NoteOff, noteEvent.NoteNumber, 0);
+                    midiDevice.Send(noteOff.GetAsShortMessage());
                 }
                 break;
 
@@ -151,19 +152,19 @@ public class MidiPlayerService(
                 var noteOffEvent = (NoteEvent)midiEntry.Event;
                 activeNotes.NoteOff(noteOffEvent.Channel, noteOffEvent.NoteNumber);
                 noteProcessor.DisplayNoteOff(timestamp, noteOffEvent, activeNotes.ActiveCount);
-                midiDevice.Send(MidiMessage.StopNote(noteOffEvent.NoteNumber, noteOffEvent.Velocity, noteOffEvent.Channel).RawData);
+                midiDevice.Send(noteOffEvent.GetAsShortMessage());
                 break;
 
             case MidiCommandCode.ControlChange:
                 var controlEvent = (ControlChangeEvent)midiEntry.Event;
                 noteProcessor.DisplayControlChange(timestamp, controlEvent, activeNotes.ActiveCount);
-                midiDevice.Send(MidiMessage.ChangeControl((int)controlEvent.Controller, controlEvent.ControllerValue, controlEvent.Channel).RawData);
+                midiDevice.Send(controlEvent.GetAsShortMessage());
                 break;
 
             case MidiCommandCode.PatchChange:
                 var programEvent = (PatchChangeEvent)midiEntry.Event;
                 displayService.WriteMessage("PROG", $"Program Change: {programEvent.Patch}", ConsoleColor.Magenta);
-                midiDevice.Send(MidiMessage.ChangePatch(programEvent.Patch, programEvent.Channel).RawData);
+                midiDevice.Send(programEvent.GetAsShortMessage());
                 break;
         }
 

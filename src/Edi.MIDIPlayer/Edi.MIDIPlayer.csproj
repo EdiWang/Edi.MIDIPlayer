@@ -17,8 +17,8 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="NAudio" Version="3.0.1" />
-		<PackageReference Include="NAudio.WinMM" Version="3.0.1" />
+		<PackageReference Include="NAudio" Version="3.3.0" />
+		<PackageReference Include="NAudio.WinMM" Version="3.3.0" />
 	</ItemGroup>
 
 </Project>
